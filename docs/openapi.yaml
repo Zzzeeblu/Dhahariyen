@@ -1,0 +1,906 @@
+openapi: 3.0.3
+info:
+  title: Dhahariyen POS & QR Ordering API
+  version: 1.0.0
+  description: >
+    Kontrak REST API backend Dhahariyen (single-tenant) untuk aplikasi Flutter penjual
+    dan web pelanggan QR meja. Seluruh nilai uang dikirim sebagai angka desimal (number).
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Server pengembangan lokal (Laravel / Laragon)
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: SanctumToken
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+    User:
+      type: object
+      properties:
+        user_id: { type: integer }
+        nama: { type: string }
+        username: { type: string }
+        role: { type: string, enum: [owner, kasir, dapur, kurir] }
+        no_hp: { type: string }
+        is_active: { type: boolean }
+        created_at: { type: string, format: date-time }
+    WarungSetting:
+      type: object
+      properties:
+        id: { type: integer }
+        nama_warung: { type: string }
+        nama_pemilik: { type: string }
+        alamat: { type: string, nullable: true }
+        no_hp: { type: string }
+        is_open: { type: boolean }
+        qris_image_url: { type: string, nullable: true }
+        menerima_antar: { type: boolean }
+        biaya_antar_flat: { type: number }
+    JamOperasional:
+      type: object
+      properties:
+        id: { type: integer }
+        hari: { type: integer, minimum: 1, maximum: 7 }
+        jam_buka: { type: string, example: "08:00:00" }
+        jam_tutup: { type: string, example: "21:00:00" }
+        is_libur: { type: boolean }
+    KategoriMenu:
+      type: object
+      properties:
+        kategori_id: { type: integer }
+        nama_kategori: { type: string }
+        deskripsi: { type: string, nullable: true }
+        menu_items_count: { type: integer }
+    MenuVarian:
+      type: object
+      properties:
+        varian_id: { type: integer }
+        menu_id: { type: integer }
+        nama_varian: { type: string }
+        tambahan_harga: { type: number }
+        is_tersedia: { type: boolean }
+    MenuItem:
+      type: object
+      properties:
+        menu_id: { type: integer }
+        kategori_id: { type: integer }
+        nama_menu: { type: string }
+        deskripsi: { type: string, nullable: true }
+        harga_dasar: { type: number }
+        hpp_estimasi: { type: number, description: "Hanya tampil untuk role owner" }
+        is_bundling: { type: boolean }
+        is_tersedia: { type: boolean }
+        gambar_url: { type: string, nullable: true }
+        updated_at: { type: string, format: date-time }
+        kategori: { $ref: '#/components/schemas/KategoriMenu' }
+        varians:
+          type: array
+          items: { $ref: '#/components/schemas/MenuVarian' }
+    BahanBaku:
+      type: object
+      properties:
+        bahan_id: { type: integer }
+        nama_bahan: { type: string }
+        satuan_dasar: { type: string, enum: [gram, ml, pcs] }
+        harga_per_satuan_dasar: { type: number }
+        ambang_kenaikan_persen: { type: integer }
+        is_komoditas_utama: { type: boolean }
+    Pemasok:
+      type: object
+      properties:
+        pemasok_id: { type: integer }
+        nama_pemasok: { type: string }
+        no_telepon: { type: string, nullable: true }
+        alamat: { type: string, nullable: true }
+        catatan: { type: string, nullable: true }
+    Meja:
+      type: object
+      properties:
+        meja_id: { type: integer }
+        nomor_meja: { type: string }
+        kode_qr: { type: string }
+        kapasitas: { type: integer }
+        status_meja: { type: string, enum: [tersedia, terisi, nonaktif] }
+    OrderItem:
+      type: object
+      properties:
+        order_item_id: { type: integer }
+        order_id: { type: integer }
+        menu_id: { type: integer }
+        varian_id: { type: integer, nullable: true }
+        qty: { type: integer }
+        harga_satuan: { type: number }
+        hpp_satuan: { type: number, description: "Hanya tampil untuk role owner" }
+        subtotal: { type: number }
+        catatan_item: { type: string, nullable: true }
+    Payment:
+      type: object
+      properties:
+        payment_id: { type: integer }
+        order_id: { type: integer }
+        shift_id: { type: integer, nullable: true }
+        verified_by_user_id: { type: integer, nullable: true }
+        metode_pembayaran: { type: string, enum: [tunai, qris, transfer, saldo_platform] }
+        jumlah_tagihan: { type: number }
+        uang_diterima: { type: number, nullable: true }
+        uang_kembalian: { type: number, nullable: true }
+        referensi_pembayaran: { type: string, nullable: true }
+        status_pembayaran: { type: string, enum: [unpaid, paid, refunded, settled] }
+        waktu_bayar: { type: string, format: date-time, nullable: true }
+        klaim_bayar_at: { type: string, format: date-time, nullable: true }
+    Delivery:
+      type: object
+      properties:
+        delivery_id: { type: integer }
+        order_id: { type: integer }
+        kurir_user_id: { type: integer, nullable: true }
+        nama_kurir_eksternal: { type: string, nullable: true }
+        alamat_pengantaran: { type: string }
+        no_hp_penerima: { type: string }
+        biaya_antar: { type: number }
+        delivery_status: { type: string, enum: [waiting_courier, assigned, picked_up, on_the_way, delivered, failed] }
+        waktu_ditugaskan: { type: string, format: date-time, nullable: true }
+        waktu_terkirim: { type: string, format: date-time, nullable: true }
+        catatan_pengantaran: { type: string, nullable: true }
+    Order:
+      type: object
+      properties:
+        order_id: { type: integer }
+        nomor_order: { type: string, example: WRG-001 }
+        client_order_uuid: { type: string }
+        external_order_ref: { type: string, nullable: true }
+        order_channel: { type: string, enum: [qr_meja, kasir_pos, whatsapp, telepon, gofood, grabfood, shopeefood] }
+        fulfillment_method: { type: string, enum: [dine_in, takeaway, self_delivery, platform_delivery] }
+        order_status: { type: string, enum: [pending, accepted, preparing, ready, completed, cancelled] }
+        meja_id: { type: integer, nullable: true }
+        pelanggan_id: { type: integer, nullable: true }
+        kasir_user_id: { type: integer, nullable: true }
+        waktu_pesan: { type: string, format: date-time }
+        waktu_selesai_dapur: { type: string, format: date-time, nullable: true }
+        gross_amount: { type: number }
+        diskon_amount: { type: number }
+        platform_fee: { type: number }
+        payout_amount: { type: number }
+        catatan_umum: { type: string, nullable: true }
+        public_token: { type: string }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/OrderItem' }
+        payments:
+          type: array
+          items: { $ref: '#/components/schemas/Payment' }
+        delivery: { $ref: '#/components/schemas/Delivery' }
+    KasirShift:
+      type: object
+      properties:
+        shift_id: { type: integer }
+        user_id: { type: integer }
+        waktu_buka: { type: string, format: date-time }
+        waktu_tutup: { type: string, format: date-time, nullable: true }
+        kas_awal: { type: number }
+        kas_akhir_sistem: { type: number, nullable: true }
+        kas_akhir_aktual: { type: number, nullable: true }
+        selisih_kas: { type: number, nullable: true }
+        status_shift: { type: string, enum: [open, closed] }
+        catatan: { type: string, nullable: true }
+    PeringatanMargin:
+      type: object
+      properties:
+        alert_id: { type: integer }
+        bahan_id: { type: integer }
+        menu_id: { type: integer }
+        persentase_kenaikan: { type: number }
+        hpp_lama: { type: number }
+        hpp_simulasi_baru: { type: number }
+        margin_lama: { type: number }
+        margin_simulasi_baru: { type: number }
+        rekomendasi_tindakan: { type: string }
+        status_alert: { type: string, enum: [unread, acknowledged, resolved] }
+        created_at: { type: string, format: date-time }
+    RekomendasiMenu:
+      type: object
+      properties:
+        rekomendasi_id: { type: integer }
+        menu_utama_id: { type: integer }
+        menu_pasangan_id: { type: integer, nullable: true }
+        periode_mulai: { type: string, format: date }
+        periode_selesai: { type: string, format: date }
+        jenis_rekomendasi: { type: string, enum: [bundling, waktu_promosi, varian_baru, evaluasi_kurang_laku] }
+        jam_puncak: { type: string, nullable: true }
+        skor_kepercayaan: { type: number, nullable: true }
+        deskripsi_rekomendasi: { type: string }
+        status: { type: string, enum: [baru, diterapkan, diabaikan] }
+        created_at: { type: string, format: date-time }
+
+paths:
+  /auth/register-warung:
+    post:
+      tags: [Auth]
+      summary: Daftarkan warung baru beserta akun owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nama_warung, nama_pemilik, no_hp, pin]
+              properties:
+                nama_warung: { type: string }
+                nama_pemilik: { type: string }
+                no_hp: { type: string }
+                pin: { type: string, pattern: '^\d{6}$' }
+                alamat: { type: string }
+      responses:
+        '201': { description: Warung & owner berhasil dibuat }
+        '422': { description: Validasi gagal atau warung sudah ada }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login dengan no_hp dan PIN 6 digit (rate limit 5/menit)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [no_hp, pin]
+              properties:
+                no_hp: { type: string }
+                pin: { type: string, pattern: '^\d{6}$' }
+      responses:
+        '200': { description: Login berhasil, mengembalikan token Sanctum }
+        '401': { description: Kredensial salah }
+        '429': { description: Terlalu banyak percobaan }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      summary: Keluar dan hapus token aktif
+      responses:
+        '200': { description: Berhasil keluar }
+
+  /me:
+    get:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      summary: Profil pengguna aktif, profil warung, dan shift aktif
+      responses:
+        '200': { description: Profil aktif }
+
+  /warung:
+    get:
+      tags: [Warung]
+      security: [{ bearerAuth: [] }]
+      summary: Ambil profil warung
+      responses:
+        '200': { description: Profil warung }
+    put:
+      tags: [Warung]
+      security: [{ bearerAuth: [] }]
+      summary: Perbarui profil warung (owner)
+      responses:
+        '200': { description: Diperbarui }
+
+  /warung/status:
+    put:
+      tags: [Warung]
+      security: [{ bearerAuth: [] }]
+      summary: Buka atau tutup warung (owner)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [is_open]
+              properties:
+                is_open: { type: boolean }
+      responses:
+        '200': { description: Status warung diperbarui }
+
+  /warung/jam-operasional:
+    get:
+      tags: [Warung]
+      security: [{ bearerAuth: [] }]
+      summary: Ambil jadwal jam operasional 7 hari
+      responses:
+        '200': { description: Daftar jadwal }
+    put:
+      tags: [Warung]
+      security: [{ bearerAuth: [] }]
+      summary: Perbarui jadwal jam operasional (owner)
+      responses:
+        '200': { description: Jadwal diperbarui }
+
+  /warung/qris-image:
+    post:
+      tags: [Warung]
+      security: [{ bearerAuth: [] }]
+      summary: Unggah gambar QRIS warung (owner, multipart/form-data)
+      responses:
+        '200': { description: Gambar QRIS tersimpan }
+
+  /users:
+    get:
+      tags: [Staf]
+      security: [{ bearerAuth: [] }]
+      summary: Daftar staf (owner)
+      responses:
+        '200': { description: Daftar staf }
+    post:
+      tags: [Staf]
+      security: [{ bearerAuth: [] }]
+      summary: Tambah staf baru (owner)
+      responses:
+        '201': { description: Staf dibuat }
+
+  /users/{id}:
+    put:
+      tags: [Staf]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Ubah data staf (owner)
+      responses:
+        '200': { description: Diperbarui }
+    delete:
+      tags: [Staf]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Hapus staf (owner)
+      responses:
+        '200': { description: Dihapus }
+
+  /users/{id}/reset-pin:
+    post:
+      tags: [Staf]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Reset PIN 6 digit staf (owner)
+      responses:
+        '200': { description: PIN diperbarui }
+
+  /users/{id}/active:
+    patch:
+      tags: [Staf]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Aktifkan atau nonaktifkan akun staf (owner)
+      responses:
+        '200': { description: Status aktif diperbarui }
+
+  /kategori:
+    get:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      summary: Daftar kategori menu
+      responses:
+        '200': { description: Daftar kategori }
+    post:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      summary: Tambah kategori (owner)
+      responses:
+        '201': { description: Kategori dibuat }
+
+  /kategori/{id}:
+    put:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Ubah kategori (owner)
+      responses:
+        '200': { description: Diperbarui }
+    delete:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Hapus kategori (owner)
+      responses:
+        '200': { description: Dihapus }
+
+  /menu:
+    get:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      summary: Daftar menu (filter kategori_id, search, is_tersedia)
+      responses:
+        '200': { description: Daftar menu }
+    post:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      summary: Tambah menu (owner)
+      responses:
+        '201': { description: Menu dibuat }
+
+  /menu/{id}:
+    get:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Detail menu
+      responses:
+        '200': { description: Detail menu }
+    put:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Ubah menu (owner)
+      responses:
+        '200': { description: Diperbarui }
+    delete:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Hapus menu (owner)
+      responses:
+        '200': { description: Dihapus }
+
+  /menu/{id}/tersedia:
+    patch:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Ubah ketersediaan menu (owner & kasir)
+      responses:
+        '200': { description: Ketersediaan diperbarui }
+
+  /menu/{id}/varian:
+    get:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Daftar varian menu
+      responses:
+        '200': { description: Daftar varian }
+    post:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Tambah varian menu (owner)
+      responses:
+        '201': { description: Varian dibuat }
+
+  /menu/{id}/varian/{varianId}:
+    put:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: varianId, in: path, required: true, schema: { type: integer } }
+      summary: Ubah varian menu (owner)
+      responses:
+        '200': { description: Diperbarui }
+    delete:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+        - { name: varianId, in: path, required: true, schema: { type: integer } }
+      summary: Hapus varian menu (owner)
+      responses:
+        '200': { description: Dihapus }
+
+  /menu/{id}/resep:
+    put:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Simpan resep & hitung ulang HPP otomatis (owner)
+      responses:
+        '200': { description: Resep & HPP diperbarui }
+
+  /menu/{id}/bundling:
+    put:
+      tags: [Menu]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Simpan komponen paket bundling & hitung ulang HPP (owner)
+      responses:
+        '200': { description: Bundling & HPP diperbarui }
+
+  /bahan:
+    get:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      summary: Daftar bahan baku (owner)
+      responses:
+        '200': { description: Daftar bahan }
+    post:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      summary: Tambah bahan baku (owner)
+      responses:
+        '201': { description: Bahan dibuat }
+
+  /bahan/import-harga-csv:
+    post:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      summary: Impor harga referensi pasar dari CSV (owner)
+      responses:
+        '200': { description: Hasil impor CSV }
+
+  /bahan/{id}:
+    get:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Detail bahan baku
+      responses:
+        '200': { description: Detail bahan }
+    put:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Ubah bahan baku (owner)
+      responses:
+        '200': { description: Diperbarui }
+    delete:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Hapus bahan baku (owner)
+      responses:
+        '200': { description: Dihapus }
+
+  /bahan/{id}/harga:
+    post:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Catat harga bahan baru, hitung ulang HPP, dan buat peringatan_margin bila melewati ambang
+      responses:
+        '201': { description: Riwayat harga tercatat beserta daftar peringatan_margin baru }
+
+  /bahan/{id}/riwayat-harga:
+    get:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Riwayat perubahan harga bahan
+      responses:
+        '200': { description: Daftar riwayat harga }
+
+  /pemasok:
+    get:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      summary: Daftar pemasok (owner)
+      responses:
+        '200': { description: Daftar pemasok }
+    post:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      summary: Tambah pemasok (owner)
+      responses:
+        '201': { description: Pemasok dibuat }
+
+  /pemasok/{id}:
+    put:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Ubah pemasok (owner)
+      responses:
+        '200': { description: Diperbarui }
+    delete:
+      tags: [Bahan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Hapus pemasok (owner)
+      responses:
+        '200': { description: Dihapus }
+
+  /meja:
+    get:
+      tags: [Meja]
+      security: [{ bearerAuth: [] }]
+      summary: Daftar meja (owner & kasir)
+      responses:
+        '200': { description: Daftar meja }
+    post:
+      tags: [Meja]
+      security: [{ bearerAuth: [] }]
+      summary: Tambah meja (owner)
+      responses:
+        '201': { description: Meja dibuat }
+
+  /meja/{id}:
+    put:
+      tags: [Meja]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Ubah meja / status_meja
+      responses:
+        '200': { description: Diperbarui }
+    delete:
+      tags: [Meja]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Hapus meja (owner)
+      responses:
+        '200': { description: Dihapus }
+
+  /meja/{id}/qr:
+    get:
+      tags: [Meja]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Ambil URL /m/{kode_qr} dan gambar QR SVG
+      responses:
+        '200': { description: Data QR meja }
+
+  /orders:
+    get:
+      tags: [Pesanan]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: status, in: query, schema: { type: string } }
+        - { name: channel, in: query, schema: { type: string } }
+        - { name: tanggal, in: query, schema: { type: string, format: date } }
+        - { name: since, in: query, schema: { type: string, format: date-time } }
+      summary: Daftar pesanan (mendukung polling since; dapur hanya melihat accepted/preparing/ready)
+      responses:
+        '200': { description: Daftar pesanan }
+    post:
+      tags: [Pesanan]
+      security: [{ bearerAuth: [] }]
+      summary: Buat pesanan baru (idempoten lewat client_order_uuid; harga dihitung server)
+      responses:
+        '201': { description: Pesanan baru dibuat }
+        '200': { description: Pesanan idempoten yang sudah ada }
+
+  /orders/{id}:
+    get:
+      tags: [Pesanan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Detail pesanan
+      responses:
+        '200': { description: Detail pesanan }
+
+  /orders/{id}/transisi:
+    post:
+      tags: [Pesanan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Transisi status pesanan (pending->accepted->preparing->ready->completed)
+      responses:
+        '200': { description: Status diperbarui }
+        '422': { description: Transisi tidak sah }
+
+  /orders/{id}/cancel:
+    post:
+      tags: [Pesanan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Batalkan pesanan (hanya dari pending/accepted/preparing dengan alasan wajib)
+      responses:
+        '200': { description: Pesanan dibatalkan }
+        '422': { description: Tidak dapat dibatalkan }
+
+  /orders/{id}/payments:
+    post:
+      tags: [Pembayaran]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Catat pembayaran (tunai memerlukan shift terbuka dan menghitung kembalian)
+      responses:
+        '201': { description: Pembayaran tercatat }
+        '422': { description: Shift belum dibuka atau uang kurang }
+
+  /payments/{id}/verify:
+    post:
+      tags: [Pembayaran]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Verifikasi pembayaran QRIS/transfer oleh kasir
+      responses:
+        '200': { description: Pembayaran terverifikasi lunas }
+
+  /deliveries:
+    get:
+      tags: [Pengantaran]
+      security: [{ bearerAuth: [] }]
+      summary: Daftar pengantaran (kurir hanya melihat miliknya)
+      responses:
+        '200': { description: Daftar pengantaran }
+
+  /orders/{id}/delivery:
+    put:
+      tags: [Pengantaran]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Buat/ubah detail alamat & biaya pengantaran
+      responses:
+        '200': { description: Pengantaran tersimpan }
+
+  /deliveries/{id}/assign:
+    post:
+      tags: [Pengantaran]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Tugaskan kurir internal atau eksternal
+      responses:
+        '200': { description: Kurir ditugaskan }
+
+  /deliveries/{id}/status:
+    post:
+      tags: [Pengantaran]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Perbarui delivery_status
+      responses:
+        '200': { description: Status pengantaran diperbarui }
+
+  /shifts/current:
+    get:
+      tags: [Shift]
+      security: [{ bearerAuth: [] }]
+      summary: Ambil shift terbuka milik kasir saat ini
+      responses:
+        '200': { description: Shift aktif atau null }
+
+  /shifts/open:
+    post:
+      tags: [Shift]
+      security: [{ bearerAuth: [] }]
+      summary: Buka shift kasir baru
+      responses:
+        '201': { description: Shift dibuka }
+
+  /shifts/{id}/close:
+    post:
+      tags: [Shift]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Tutup shift & hitung kas_akhir_sistem serta selisih_kas
+      responses:
+        '200': { description: Shift ditutup }
+
+  /laporan/ringkasan:
+    get:
+      tags: [Laporan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: periode, in: query, schema: { type: string, enum: [hari, 7hari, bulan] } }]
+      summary: Ringkasan omzet, diskon, platform fee, dana bersih, HPP, metode bayar (owner)
+      responses:
+        '200': { description: Ringkasan laporan }
+
+  /laporan/dana-bersih:
+    get:
+      tags: [Laporan]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: periode, in: query, schema: { type: string, enum: [hari, 7hari, bulan] } }]
+      summary: Rincian dana bersih per kanal pesanan (owner)
+      responses:
+        '200': { description: Laporan dana bersih }
+
+  /laporan/menu-terlaris:
+    get:
+      tags: [Laporan]
+      security: [{ bearerAuth: [] }]
+      parameters:
+        - { name: periode, in: query, schema: { type: string, enum: [hari, 7hari, bulan] } }
+        - { name: limit, in: query, schema: { type: integer } }
+      summary: Daftar menu terlaris (owner)
+      responses:
+        '200': { description: Menu terlaris }
+
+  /laporan/shift:
+    get:
+      tags: [Laporan]
+      security: [{ bearerAuth: [] }]
+      summary: Rekap riwayat shift kasir (owner semua, kasir miliknya)
+      responses:
+        '200': { description: Rekap shift }
+
+  /analitik/perkiraan-mingguan:
+    get:
+      tags: [Analitik]
+      security: [{ bearerAuth: [] }]
+      summary: Perkiraan porsi mingguan berbasis rata-rata bergerak 4 minggu (owner)
+      responses:
+        '200': { description: Data perkiraan mingguan }
+
+  /analitik/harga-bahan:
+    get:
+      tags: [Analitik]
+      security: [{ bearerAuth: [] }]
+      summary: Tren harga bahan baku (owner)
+      responses:
+        '200': { description: Tren harga bahan }
+
+  /analitik/rekomendasi:
+    get:
+      tags: [Analitik]
+      security: [{ bearerAuth: [] }]
+      summary: Daftar rekomendasi bundling, waktu promosi, dan evaluasi menu kurang laku (owner)
+      responses:
+        '200': { description: Daftar rekomendasi }
+
+  /rekomendasi/{id}:
+    patch:
+      tags: [Analitik]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Ubah status rekomendasi (opsional buat_draf_bundling=true)
+      responses:
+        '200': { description: Status rekomendasi diperbarui }
+
+  /peringatan-margin:
+    get:
+      tags: [Analitik]
+      security: [{ bearerAuth: [] }]
+      summary: Daftar peringatan margin akibat kenaikan harga bahan (owner)
+      responses:
+        '200': { description: Daftar peringatan margin }
+
+  /peringatan-margin/{id}:
+    patch:
+      tags: [Analitik]
+      security: [{ bearerAuth: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: integer } }]
+      summary: Tandai peringatan margin sebagai acknowledged/resolved
+      responses:
+        '200': { description: Status peringatan diperbarui }
+
+  /public/meja/{kode_qr}:
+    get:
+      tags: [Publik]
+      parameters: [{ name: kode_qr, in: path, required: true, schema: { type: string } }]
+      summary: Info warung, meja, jam operasional, dan menu (tanpa HPP)
+      responses:
+        '200': { description: Data meja & menu publik }
+        '404': { description: Kode QR tidak valid }
+        '422': { description: Meja nonaktif }
+
+  /public/orders:
+    post:
+      tags: [Publik]
+      summary: Buat pesanan mandiri pelanggan via QR meja (idempoten, mengembalikan public_token)
+      responses:
+        '201': { description: Pesanan dibuat }
+        '422': { description: Warung tutup, menu habis, atau harga berubah }
+
+  /public/orders/{nomor}:
+    get:
+      tags: [Publik]
+      parameters:
+        - { name: nomor, in: path, required: true, schema: { type: string } }
+        - { name: token, in: query, required: true, schema: { type: string } }
+      summary: Pantau status pesanan & estimasi waktu (wajib public_token)
+      responses:
+        '200': { description: Status pesanan }
+        '403': { description: Token tidak valid }
+
+  /public/orders/{nomor}/klaim-bayar:
+    post:
+      tags: [Publik]
+      parameters: [{ name: nomor, in: path, required: true, schema: { type: string } }]
+      summary: Tandai klaim bayar QRIS (status tetap unpaid sampai kasir verify)
+      responses:
+        '200': { description: Klaim diterima }
+
+  /public/orders/{nomor}/nota:
+    get:
+      tags: [Publik]
+      parameters:
+        - { name: nomor, in: path, required: true, schema: { type: string } }
+        - { name: token, in: query, required: true, schema: { type: string } }
+      summary: Ambil rincian nota pesanan (wajib public_token)
+      responses:
+        '200': { description: Rincian nota }

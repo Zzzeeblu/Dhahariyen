@@ -1,0 +1,12 @@
+.env
+.env.*
+!.env.example
+.vercel/
+*.apk
+*.jks
+*.keystore
+key.properties
+*.sqlite
+*.db
+.DS_Store
+Thumbs.db

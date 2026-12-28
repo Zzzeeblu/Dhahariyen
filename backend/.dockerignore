@@ -1,0 +1,16 @@
+vendor
+node_modules
+.env
+.env.*
+!.env.example
+.phpunit.result.cache
+tests
+public/storage
+storage/logs/*.log
+storage/framework/views/*.php
+storage/framework/sessions/*
+!storage/framework/sessions/.gitignore
+storage/framework/cache/data/*
+!storage/framework/cache/data/.gitignore
+.vercel
+bootstrap/cache/*.php

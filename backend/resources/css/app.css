@@ -1,0 +1,51 @@
+@import 'tailwindcss' source('../views');
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+    --color-brand-green: #1B8A5A;
+    --color-warning: #F59E0B;
+    --color-alert-red: #DC2626;
+
+    --color-light-primary: #006A42;
+    --color-light-on-primary: #FFFFFF;
+    --color-light-primary-container: #128556;
+    --color-light-secondary: #426650;
+    --color-light-secondary-container: #C1E9CE;
+    --color-light-on-secondary-container: #173A26;
+    --color-light-error: #DC2626;
+    --color-light-error-container: #FFDAD6;
+    --color-light-on-error-container: #93000A;
+
+    --color-light-background: #F6FBF4;
+    --color-light-on-background: #171D19;
+    --color-light-surface: #F6FBF4;
+    --color-light-surface-container-lowest: #FFFFFF;
+    --color-light-surface-container-low: #F0F5EE;
+    --color-light-surface-container: #EAEFE9;
+    --color-light-on-surface: #171D19;
+    --color-light-on-surface-variant: #3E4941;
+    --color-light-outline: #566159;
+    --color-light-outline-variant: #BDCABF;
+
+    --color-status-pending-bg: #EAEFE9;
+    --color-status-pending-text: #3E4941;
+    --color-status-accepted-bg: #DBEAFE;
+    --color-status-accepted-text: #1E40AF;
+    --color-status-process-bg: #FEF3C7;
+    --color-status-process-text: #92400E;
+    --color-status-ready-bg: #D1FAE5;
+    --color-status-ready-text: #065F46;
+    --color-status-done-bg: #065F46;
+    --color-status-done-text: #FFFFFF;
+    --color-status-cancel-bg: #FEE2E2;
+    --color-status-cancel-text: #991B1B;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-light-background);
+        color: var(--color-light-on-background);
+        font-family: var(--font-sans);
+    }
+}

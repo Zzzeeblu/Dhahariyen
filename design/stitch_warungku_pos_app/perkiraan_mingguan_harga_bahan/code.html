@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perkiraan Mingguan &amp; Harga Bahan — WarungKu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-green': '#1B8A5A',
+        'warning': '#F59E0B',
+        'alert-red': '#DC2626',
+        'status-pending-bg': '#EAEFE9',
+        'status-pending-text': '#3E4941',
+        'status-accepted-bg': '#DBEAFE',
+        'status-accepted-text': '#1E40AF',
+        'status-process-bg': '#FEF3C7',
+        'status-process-text': '#92400E',
+        'status-ready-bg': '#D1FAE5',
+        'status-ready-text': '#065F46',
+        'status-done-bg': '#065F46',
+        'status-done-text': '#FFFFFF',
+        'status-cancel-bg': '#FEE2E2',
+        'status-cancel-text': '#991B1B',
+        'light-primary': '#006A42',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#128556',
+        'light-on-primary-container': '#F6FFF6',
+        'light-secondary': '#426650',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C1E9CE',
+        'light-on-secondary-container': '#173A26',
+        'light-tertiary': '#983F44',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#B7575B',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6FBF4',
+        'light-on-background': '#171D19',
+        'light-surface': '#F6FBF4',
+        'light-surface-dim': '#D6DBD5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F5EE',
+        'light-surface-container': '#EAEFE9',
+        'light-surface-container-high': '#E4EAE3',
+        'light-surface-container-highest': '#DFE4DD',
+        'light-on-surface': '#171D19',
+        'light-surface-variant': '#D9E6DB',
+        'light-on-surface-variant': '#3E4941',
+        'light-outline': '#566159',
+        'light-outline-variant': '#BDCABF',
+        'light-inverse-surface': '#2C322D',
+        'light-inverse-on-surface': '#EDF2EB',
+        'light-inverse-primary': '#76DAA3',
+        'dark-primary': '#76DAA3',
+        'dark-on-primary': '#003921',
+        'dark-primary-container': '#3CA270',
+        'dark-on-primary-container': '#000E05',
+        'dark-secondary': '#A8D0B5',
+        'dark-on-secondary': '#133724',
+        'dark-secondary-container': '#2A4E3A',
+        'dark-on-secondary-container': '#97BEA4',
+        'dark-tertiary': '#FFB3B3',
+        'dark-on-tertiary': '#5F131C',
+        'dark-tertiary-container': '#DA7275',
+        'dark-on-tertiary-container': '#200003',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F1511',
+        'dark-on-background': '#DFE4DD',
+        'dark-surface': '#0F1511',
+        'dark-surface-dim': '#0F1511',
+        'dark-surface-bright': '#353B36',
+        'dark-surface-container-lowest': '#0A0F0C',
+        'dark-surface-container-low': '#171D19',
+        'dark-surface-container': '#1B211D',
+        'dark-surface-container-high': '#262B27',
+        'dark-surface-container-highest': '#313632',
+        'dark-on-surface': '#DFE4DD',
+        'dark-surface-variant': '#3E4941',
+        'dark-on-surface-variant': '#BDCABF',
+        'dark-outline': '#88948A',
+        'dark-outline-variant': '#3E4941',
+        'dark-inverse-surface': '#DFE4DD',
+        'dark-inverse-on-surface': '#2C322D',
+        'dark-inverse-primary': '#006D44',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] w-full flex flex-col bg-light-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../laporan/Laporan.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Kembali ke laporan" class="w-[48px] h-[48px] rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container shrink-0">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Perkiraan Mingguan</h1>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Minggu depan • 14–20 Des</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-[120px] flex flex-col gap-gutter-lg">
+
+      <!-- Quick Filter Chips -->
+      <section aria-label="Pilih bagian perkiraan" class="flex items-center gap-gutter-sm overflow-x-auto pb-gutter-xs">
+        <button type="button" data-filter="semua" aria-pressed="true" class="filter-chip min-h-[48px] px-gutter-lg rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">insights</span>
+          <span data-design-text-token="label-md">Semua</span>
+        </button>
+        <button type="button" data-filter="menu" aria-pressed="false" class="filter-chip min-h-[48px] px-gutter-lg rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">restaurant</span>
+          <span data-design-text-token="label-md">Menu Laku</span>
+        </button>
+        <button type="button" data-filter="bahan" aria-pressed="false" class="filter-chip min-h-[48px] px-gutter-lg rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_basket</span>
+          <span data-design-text-token="label-md">Harga Bahan</span>
+        </button>
+      </section>
+
+      <!-- Weekly Summary Hero Card -->
+      <section aria-label="Ringkasan perkiraan minggu depan">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Perkiraan Porsi Minggu Depan</span>
+            <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-status-ready-bg text-status-ready-text font-label text-label-sm shrink-0">+14% dr minggu ini</span>
+          </div>
+          <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-primary tabular-nums">560 porsi</p>
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[22px] text-status-process-text shrink-0" aria-hidden="true">lightbulb</span>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">
+              Siapkan stok lebih untuk <span class="font-semibold">Nasi Goreng</span> dan <span class="font-semibold">Cabai Merah</span>.
+            </p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Weekly Best-Selling Food Forecast -->
+      <section id="section-menu" aria-label="Perkiraan makanan laku mingguan" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Makanan Laku Minggu Depan</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">7 hari</span>
+        </div>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <!-- Item 1 -->
+          <div class="flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Nasi Goreng Spesial</p>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-status-ready-bg text-status-ready-text font-label text-label-sm shrink-0">Naik 18%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+              <div class="h-full w-[88%] rounded-full bg-light-primary"></div>
+            </div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">Perkiraan laku: 140 porsi • Ramai malam</p>
+          </div>
+
+          <!-- Item 2 -->
+          <div class="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Ayam Geprek</p>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-status-ready-bg text-status-ready-text font-label text-label-sm shrink-0">Naik 12%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+              <div class="h-full w-[74%] rounded-full bg-light-primary"></div>
+            </div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">Perkiraan laku: 115 porsi • Ramai siang</p>
+          </div>
+
+          <!-- Item 3 -->
+          <div class="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Soto Ayam</p>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-status-pending-bg text-status-pending-text font-label text-label-sm shrink-0">Stabil</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+              <div class="h-full w-[52%] rounded-full bg-light-secondary"></div>
+            </div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">Perkiraan laku: 75 porsi • Ramai pagi</p>
+          </div>
+
+          <!-- Item 4 -->
+          <div class="border-t border-light-outline-variant pt-gutter-md flex flex-col gap-gutter-xs">
+            <div class="flex items-center justify-between gap-gutter-sm">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Es Teh Manis</p>
+              <span data-design-text-token="label-sm" class="px-gutter-sm py-gutter-xs rounded-full bg-status-accepted-bg text-status-accepted-text font-label text-label-sm shrink-0">Paling Laris</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-light-surface-container overflow-hidden">
+              <div class="h-full w-full rounded-full bg-brand-green"></div>
+            </div>
+            <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant tabular-nums">Perkiraan laku: 230 gelas • Sepanjang hari</p>
+          </div>
+        </article>
+      </section>
+
+      <!-- Ingredient Price Trends -->
+      <section id="section-bahan" aria-label="Tren harga bahan pangan" class="flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Tren Harga Bahan Pangan</h2>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Pasar sekitar</span>
+        </div>
+
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+          <!-- Ingredient 1: Cabai Merah -->
+          <div class="flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Cabai Merah Keriting</p>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">Rp 58.000 / kg</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-status-cancel-text">Beli secukupnya, harga lagi tinggi</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-status-cancel-bg text-status-cancel-text font-label text-label-sm inline-flex items-center gap-gutter-xs shrink-0 tabular-nums">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="label-sm">+Rp 6.000</span>
+            </span>
+          </div>
+
+          <!-- Ingredient 2: Daging Ayam -->
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Daging Ayam Segar</p>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">Rp 38.000 / kg</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-status-process-text">Mulai naik menjelang akhir pekan</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-status-process-bg text-status-process-text font-label text-label-sm inline-flex items-center gap-gutter-xs shrink-0 tabular-nums">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="label-sm">+Rp 2.500</span>
+            </span>
+          </div>
+
+          <!-- Ingredient 3: Telur Ayam -->
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Telur Ayam Negeri</p>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">Rp 27.000 / kg</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-light-primary">Harga turun, cocok buat stok</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-status-ready-bg text-status-ready-text font-label text-label-sm inline-flex items-center gap-gutter-xs shrink-0 tabular-nums">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">trending_down</span>
+              <span data-design-text-token="label-sm">-Rp 1.500</span>
+            </span>
+          </div>
+
+          <!-- Ingredient 4: Beras Medium -->
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Beras Medium</p>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">Rp 14.500 / kg</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Harga sama seperti minggu lalu</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-status-pending-bg text-status-pending-text font-label text-label-sm inline-flex items-center gap-gutter-xs shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">trending_flat</span>
+              <span data-design-text-token="label-sm">Stabil</span>
+            </span>
+          </div>
+
+          <!-- Ingredient 5: Minyak Goreng -->
+          <div class="border-t border-light-outline-variant pt-gutter-md flex items-start justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-xs">
+              <p data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Minyak Goreng Kemasan</p>
+              <p data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface tabular-nums">Rp 17.000 / ltr</p>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Harga normal di agen langganan</p>
+            </div>
+            <span class="px-gutter-sm py-gutter-xs rounded-full bg-status-pending-bg text-status-pending-text font-label text-label-sm inline-flex items-center gap-gutter-xs shrink-0">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">trending_flat</span>
+              <span data-design-text-token="label-sm">Stabil</span>
+            </span>
+          </div>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Sticky Primary Action Bar -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant p-page-margin">
+      <a href="../menu/Menu.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm shadow-sm hover:bg-light-primary-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">restaurant_menu</span>
+        <span data-design-text-token="label-lg">Atur Stok Menu</span>
+      </a>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var chips = document.querySelectorAll('.filter-chip');
+      var secMenu = document.getElementById('section-menu');
+      var secBahan = document.getElementById('section-bahan');
+
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          var target = chip.getAttribute('data-filter');
+          chips.forEach(function (c) {
+            c.setAttribute('aria-pressed', 'false');
+            c.className = 'filter-chip min-h-[48px] px-gutter-lg rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0';
+          });
+          chip.setAttribute('aria-pressed', 'true');
+          chip.className = 'filter-chip min-h-[48px] px-gutter-lg rounded-full bg-light-primary text-light-on-primary font-label text-label-md inline-flex items-center gap-gutter-xs shrink-0';
+
+          if (target === 'menu') {
+            secMenu.classList.remove('hidden');
+            secBahan.classList.add('hidden');
+          } else if (target === 'bahan') {
+            secMenu.classList.add('hidden');
+            secBahan.classList.remove('hidden');
+          } else {
+            secMenu.classList.remove('hidden');
+            secBahan.classList.remove('hidden');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

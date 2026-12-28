@@ -1,0 +1,255 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bayar QRIS Pembeli (QR) — WarungKu</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-green': '#1B8A5A',
+        'warning': '#F59E0B',
+        'alert-red': '#DC2626',
+        'status-pending-bg': '#EAEFE9',
+        'status-pending-text': '#3E4941',
+        'status-accepted-bg': '#DBEAFE',
+        'status-accepted-text': '#1E40AF',
+        'status-process-bg': '#FEF3C7',
+        'status-process-text': '#92400E',
+        'status-ready-bg': '#D1FAE5',
+        'status-ready-text': '#065F46',
+        'status-done-bg': '#065F46',
+        'status-done-text': '#FFFFFF',
+        'status-cancel-bg': '#FEE2E2',
+        'status-cancel-text': '#991B1B',
+        'light-primary': '#006A42',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#128556',
+        'light-on-primary-container': '#F6FFF6',
+        'light-secondary': '#426650',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C1E9CE',
+        'light-on-secondary-container': '#173A26',
+        'light-tertiary': '#983F44',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#B7575B',
+        'light-on-tertiary-container': '#FFFBFF',
+        'light-error': '#DC2626',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F6FBF4',
+        'light-on-background': '#171D19',
+        'light-surface': '#F6FBF4',
+        'light-surface-dim': '#D6DBD5',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F0F5EE',
+        'light-surface-container': '#EAEFE9',
+        'light-surface-container-high': '#E4EAE3',
+        'light-surface-container-highest': '#DFE4DD',
+        'light-on-surface': '#171D19',
+        'light-surface-variant': '#D9E6DB',
+        'light-on-surface-variant': '#3E4941',
+        'light-outline': '#566159',
+        'light-outline-variant': '#BDCABF',
+        'light-inverse-surface': '#2C322D',
+        'light-inverse-on-surface': '#EDF2EB',
+        'light-inverse-primary': '#76DAA3',
+        'dark-primary': '#76DAA3',
+        'dark-on-primary': '#003921',
+        'dark-primary-container': '#3CA270',
+        'dark-on-primary-container': '#000E05',
+        'dark-secondary': '#A8D0B5',
+        'dark-on-secondary': '#133724',
+        'dark-secondary-container': '#2A4E3A',
+        'dark-on-secondary-container': '#97BEA4',
+        'dark-tertiary': '#FFB3B3',
+        'dark-on-tertiary': '#5F131C',
+        'dark-tertiary-container': '#DA7275',
+        'dark-on-tertiary-container': '#200003',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0F1511',
+        'dark-on-background': '#DFE4DD',
+        'dark-surface': '#0F1511',
+        'dark-surface-dim': '#0F1511',
+        'dark-surface-bright': '#353B36',
+        'dark-surface-container-lowest': '#0A0F0C',
+        'dark-surface-container-low': '#171D19',
+        'dark-surface-container': '#1B211D',
+        'dark-surface-container-high': '#262B27',
+        'dark-surface-container-highest': '#313632',
+        'dark-on-surface': '#DFE4DD',
+        'dark-surface-variant': '#3E4941',
+        'dark-on-surface-variant': '#BDCABF',
+        'dark-outline': '#88948A',
+        'dark-outline-variant': '#3E4941',
+        'dark-inverse-surface': '#DFE4DD',
+        'dark-inverse-on-surface': '#2C322D',
+        'dark-inverse-primary': '#006D44',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['32px', { lineHeight: '40px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-md': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background text-light-on-background font-body min-h-[884px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <div class="min-h-[884px] w-full flex flex-col bg-light-background" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Contextual Header -->
+    <header class="sticky top-0 z-30 bg-light-surface-container-lowest border-b border-light-outline-variant px-page-margin py-gutter-sm flex items-center justify-between gap-gutter-sm">
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../pembeli-keranjang/PembeliKeranjang.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Kembali ke keranjang" class="w-[48px] h-[48px] rounded-full bg-light-surface-container-low text-light-on-surface inline-flex items-center justify-center hover:bg-light-surface-container">
+          <span class="material-symbols-outlined text-[24px]" aria-hidden="true">arrow_back</span>
+        </a>
+        <div>
+          <h1 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Bayar dengan QRIS</h1>
+          <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Meja 04 • Warung Makan Bu Sari</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-[120px] flex flex-col gap-gutter-lg">
+
+      <!-- QRIS Payment Card -->
+      <section aria-label="Kode QRIS pembayaran">
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-xl shadow-sm flex flex-col items-center text-center gap-gutter-md">
+          <div class="flex flex-col items-center gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Total yang harus dibayar</span>
+            <p data-design-text-token="display-lg" class="font-display text-display-lg text-light-primary tabular-nums">Rp 56.000</p>
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-status-process-bg text-status-process-text font-label text-label-md inline-flex items-center gap-gutter-xs tabular-nums">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">schedule</span>
+              <span>Selesaikan dalam 14:52</span>
+            </span>
+          </div>
+
+          <!-- Crisp Inline QR Code -->
+          <div class="p-gutter-md rounded-md bg-light-surface-bright border border-light-outline-variant">
+            <svg width="180" height="180" viewBox="0 0 180 180" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Kode QRIS Warung Makan Bu Sari">
+              <rect width="180" height="180" fill="#FFFFFF"></rect>
+              <!-- Top-left finder -->
+              <rect x="12" y="12" width="44" height="44" stroke="#171D19" stroke-width="6"></rect>
+              <rect x="24" y="24" width="20" height="20" fill="#171D19"></rect>
+              <!-- Top-right finder -->
+              <rect x="124" y="12" width="44" height="44" stroke="#171D19" stroke-width="6"></rect>
+              <rect x="136" y="24" width="20" height="20" fill="#171D19"></rect>
+              <!-- Bottom-left finder -->
+              <rect x="12" y="124" width="44" height="44" stroke="#171D19" stroke-width="6"></rect>
+              <rect x="24" y="136" width="20" height="20" fill="#171D19"></rect>
+              <!-- Data modules -->
+              <rect x="68" y="12" width="12" height="12" fill="#171D19"></rect>
+              <rect x="92" y="12" width="12" height="12" fill="#171D19"></rect>
+              <rect x="68" y="36" width="24" height="12" fill="#171D19"></rect>
+              <rect x="104" y="36" width="10" height="24" fill="#171D19"></rect>
+              <rect x="12" y="68" width="24" height="12" fill="#171D19"></rect>
+              <rect x="48" y="68" width="12" height="24" fill="#171D19"></rect>
+              <rect x="72" y="72" width="36" height="36" rx="4" fill="#006A42"></rect>
+              <rect x="82" y="82" width="16" height="16" fill="#FFFFFF"></rect>
+              <rect x="120" y="68" width="16" height="12" fill="#171D19"></rect>
+              <rect x="148" y="68" width="20" height="12" fill="#171D19"></rect>
+              <rect x="12" y="96" width="16" height="16" fill="#171D19"></rect>
+              <rect x="120" y="96" width="12" height="24" fill="#171D19"></rect>
+              <rect x="144" y="96" width="24" height="12" fill="#171D19"></rect>
+              <rect x="68" y="124" width="24" height="12" fill="#171D19"></rect>
+              <rect x="104" y="124" width="12" height="24" fill="#171D19"></rect>
+              <rect x="128" y="132" width="24" height="12" fill="#171D19"></rect>
+              <rect x="68" y="152" width="12" height="16" fill="#171D19"></rect>
+              <rect x="92" y="152" width="24" height="16" fill="#171D19"></rect>
+              <rect x="132" y="156" width="36" height="12" fill="#171D19"></rect>
+            </svg>
+          </div>
+
+          <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">QRIS Warung Makan Bu Sari</p>
+
+          <button data-component-id="button-secondary-with-icon" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm hover:bg-light-surface-container-low">
+            <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">download</span>
+            <span data-design-text-token="label-lg">Simpan Gambar QR</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- Simple Instructions -->
+      <section aria-label="Cara bayar QRIS" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Cara Bayar</h2>
+        <ol class="flex flex-col gap-gutter-sm font-body text-body-md text-light-on-surface-variant list-decimal pl-gutter-lg">
+          <li>Buka m-banking, GoPay, OVO, DANA, atau ShopeePay di HP Anda.</li>
+          <li>Pilih menu Scan QR lalu arahkan ke gambar QRIS di atas.</li>
+          <li>Setelah pembayaran berhasil, tekan tombol Saya Sudah Bayar di bawah.</li>
+        </ol>
+      </section>
+
+    </main>
+
+    <!-- Sticky Primary Action Bar -->
+    <footer class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-container-lowest border-t border-light-outline-variant p-page-margin">
+      <a href="../pembeli-status/PembeliStatus.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full min-h-[48px] px-gutter-lg rounded-md bg-light-primary text-light-on-primary font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm shadow-sm hover:bg-light-primary-container transition-colors duration-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check_circle</span>
+        <span data-design-text-token="label-lg">Saya Sudah Bayar</span>
+      </a>
+    </footer>
+
+  </div>
+
+
+</body></html>
