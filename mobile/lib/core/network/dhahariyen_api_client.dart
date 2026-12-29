@@ -177,7 +177,9 @@ class DhahariyenApiClient {
 
   Future<MenuItemModel> createMenu(Map<String, dynamic> payload, {String? imagePath}) async {
     if (imagePath != null) {
-      final map = Map<String, dynamic>.from(payload);
+      final map = <String, dynamic>{
+        for (final e in payload.entries) e.key: e.value is bool ? (e.value ? 1 : 0) : e.value,
+      };
       map['gambar'] = await MultipartFile.fromFile(imagePath);
       return _guard(
         () => _dio.post('/menu', data: FormData.fromMap(map)),

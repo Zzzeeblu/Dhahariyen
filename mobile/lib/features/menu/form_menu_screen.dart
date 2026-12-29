@@ -1,14 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
 import '../../core/utils/formatters.dart';
+import '../../core/widgets/common_widgets.dart';
 
 class FormMenuScreen extends ConsumerStatefulWidget {
   const FormMenuScreen({super.key, this.existing});
@@ -31,7 +27,7 @@ class _FormMenuScreenState extends ConsumerState<FormMenuScreen> {
   int? _kategoriId;
   bool _isBundling = false;
   bool _isTersedia = true;
-  String? _compressedImagePath;
+  String? _selectedImageDataUri;
   bool _saving = false;
 
   // Draft varian, resep, & bundling
@@ -104,31 +100,9 @@ class _FormMenuScreenState extends ConsumerState<FormMenuScreen> {
   }
 
   Future<void> _pickAndCompressImage() async {
-    final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
-    if (picked == null) return;
-    if (kIsWeb) {
-      setState(() => _compressedImagePath = picked.path);
-      return;
-    }
-
-    final tmpDir = await getTemporaryDirectory();
-    final targetPath = p.join(tmpDir.path, 'menu_${DateTime.now().millisecondsSinceEpoch}.jpg');
-    var quality = 80;
-    XFile? compressed;
-    do {
-      compressed = await FlutterImageCompress.compressAndGetFile(
-        picked.path,
-        targetPath,
-        quality: quality,
-        minWidth: 1024,
-        minHeight: 1024,
-      );
-      quality -= 15;
-    } while (compressed != null && await compressed.length() > 500 * 1024 && quality >= 20);
-
-    if (mounted && compressed != null) {
-      setState(() => _compressedImagePath = compressed!.path);
+    final dataUri = await pickCompressedImageDataUri(maxSide: 720, quality: 72);
+    if (mounted && dataUri != null) {
+      setState(() => _selectedImageDataUri = dataUri);
     }
   }
 
@@ -294,10 +268,11 @@ class _FormMenuScreenState extends ConsumerState<FormMenuScreen> {
         'harga_dasar': double.parse(_hargaCtrl.text.trim()),
         'is_bundling': _isBundling,
         'is_tersedia': _isTersedia,
+        if (_selectedImageDataUri != null) 'gambar_data_url': _selectedImageDataUri,
       };
 
       final saved = widget.existing == null
-          ? await api.createMenu(payload, imagePath: _compressedImagePath)
+          ? await api.createMenu(payload)
           : await api.updateMenu(widget.existing!.menuId, payload);
 
       // Tambah varian baru
@@ -373,10 +348,27 @@ class _FormMenuScreenState extends ConsumerState<FormMenuScreen> {
               decoration: const InputDecoration(labelText: 'Deskripsi (Opsional)'),
             ),
             const SizedBox(height: 12),
+            if (_selectedImageDataUri != null || (widget.existing?.gambarUrl?.isNotEmpty ?? false)) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: WarungImage(
+                  source: _selectedImageDataUri ?? widget.existing!.gambarUrl!,
+                  height: 150,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                  fallbackIcon: Icons.restaurant_outlined,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             OutlinedButton.icon(
               onPressed: _pickAndCompressImage,
               icon: const Icon(Icons.photo_camera_outlined),
-              label: Text(_compressedImagePath == null ? 'Pilih Foto Menu (Kompres <500 KB)' : 'Foto terpilih'),
+              label: Text(
+                _selectedImageDataUri != null || (widget.existing?.gambarUrl?.isNotEmpty ?? false)
+                    ? 'Ganti Foto Menu'
+                    : 'Pilih Foto Menu',
+              ),
             ),
             const SizedBox(height: 8),
             SwitchListTile(

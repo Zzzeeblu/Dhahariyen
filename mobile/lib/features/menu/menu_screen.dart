@@ -256,14 +256,23 @@ class _MenuScreenState extends ConsumerState<MenuScreen> {
                             Container(
                               width: 60,
                               height: 60,
+                              clipBehavior: Clip.antiAlias,
                               decoration: BoxDecoration(
                                 color: cs.surfaceContainerLow,
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: Icon(
-                                m.isBundling ? Icons.lunch_dining_outlined : Icons.restaurant_outlined,
-                                color: m.isTersedia ? cs.primary : cs.outline,
-                              ),
+                              child: (m.gambarUrl != null && m.gambarUrl!.isNotEmpty)
+                                  ? WarungImage(
+                                      source: m.gambarUrl!,
+                                      width: 60,
+                                      height: 60,
+                                      fit: BoxFit.cover,
+                                      fallbackIcon: m.isBundling ? Icons.lunch_dining_outlined : Icons.restaurant_outlined,
+                                    )
+                                  : Icon(
+                                      m.isBundling ? Icons.lunch_dining_outlined : Icons.restaurant_outlined,
+                                      color: m.isTersedia ? cs.primary : cs.outline,
+                                    ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(

@@ -122,6 +122,7 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final user = ref.watch(authProvider).user;
     final shift = _current;
     final sistemEst = shift?.kasAkhirSistemSementara ?? shift?.kasAwal ?? 0;
     final aktualInput = double.tryParse(_kasAktualCtrl.text) ?? 0;
@@ -143,7 +144,7 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                         children: [
                           const Text('Buka Shift Baru', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
                           const SizedBox(height: 6),
-                          const Text('Buka shift sebelum menerima pembayaran tunai di kasir.'),
+                          Text('Akun aktif: ${user?.nama ?? '-'} (${user?.role ?? '-'}). Buka shift sebelum menerima pembayaran tunai di kasir.'),
                           const SizedBox(height: 14),
                           TextField(
                             controller: _kasAwalCtrl,
@@ -184,6 +185,7 @@ class _ShiftScreenState extends ConsumerState<ShiftScreen> {
                             ],
                           ),
                           const SizedBox(height: 8),
+                          Text('Kasir: ${shift.user?.nama ?? user?.nama ?? '-'}'),
                           Text('Dibuka: ${formatWibDateTime(shift.waktuBuka)}'),
                           const Divider(height: 20),
                           _RowVal('Kas Awal', formatRupiah(shift.kasAwal)),

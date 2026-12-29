@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
+import 'package:dhahariyen_pos/app.dart';
 import 'package:dhahariyen_pos/core/models/models.dart';
 import 'package:dhahariyen_pos/core/network/api_error.dart';
 import 'package:dhahariyen_pos/core/network/dhahariyen_api_client.dart';
@@ -326,5 +327,70 @@ void main() {
     await tester.tap(find.byKey(const Key('fab_bahan_pemasok')));
     await tester.pumpAndSettle();
     expect(find.text('Nama Pemasok'), findsOneWidget);
+  });
+
+  test('routerProvider tidak membuat ulang GoRouter saat setShift atau setWarung dipanggil', () {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    final router1 = container.read(routerProvider);
+    container.read(authProvider.notifier).setShift(null);
+    container.read(authProvider.notifier).setShift(
+          KasirShiftModel(
+            shiftId: 7,
+            userId: 1,
+            waktuBuka: DateTime.utc(2026, 12, 29, 3, 0),
+            kasAwal: 100000,
+            statusShift: 'open',
+          ),
+        );
+    final router2 = container.read(routerProvider);
+
+    expect(identical(router1, router2), isTrue);
+  });
+
+  testWidgets('PembayaranSheet menampilkan tombol Buka Shift Kasir saat tunai tanpa shift aktif', (tester) async {
+    const order = OrderModel(
+      orderId: 6,
+      nomorOrder: 'WRG-006',
+      clientOrderUuid: 'uuid-6',
+      orderChannel: 'kasir_pos',
+      fulfillmentMethod: 'dine_in',
+      orderStatus: 'pending',
+      grossAmount: 15000,
+      payoutAmount: 15000,
+    );
+
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: Scaffold(
+            body: PembayaranSheet(order: order, onCompleted: () {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('btn_buka_shift_dari_bayar')), findsOneWidget);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('btn_simpan_bayar'))).onPressed, isNull);
+
+    container.read(authProvider.notifier).setShift(
+          KasirShiftModel(
+            shiftId: 9,
+            userId: 1,
+            waktuBuka: DateTime.utc(2026, 12, 29, 3, 0),
+            kasAwal: 200000,
+            statusShift: 'open',
+          ),
+        );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('btn_buka_shift_dari_bayar')), findsNothing);
+    expect(tester.widget<FilledButton>(find.byKey(const Key('btn_simpan_bayar'))).onPressed, isNotNull);
   });
 }

@@ -8,11 +8,11 @@ use App\Models\MenuVarian;
 use App\Models\PaketBundlingItem;
 use App\Models\ResepMenu;
 use App\Services\HppCalculatorService;
+use App\Support\ImageDataUri;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class MenuController extends Controller
@@ -54,6 +54,8 @@ class MenuController extends Controller
     {
         Gate::authorize('create', MenuItem::class);
 
+        $this->normalizeBooleanInputs($request, ['is_bundling', 'is_tersedia']);
+
         $warungId = $request->user()->warung_id;
         $data = $request->validate([
             'kategori_id' => ['required', 'integer', Rule::exists('kategori_menu', 'kategori_id')->where('warung_id', $warungId)],
@@ -63,15 +65,16 @@ class MenuController extends Controller
             'hpp_estimasi' => ['sometimes', 'numeric', 'min:0'],
             'is_bundling' => ['sometimes', 'boolean'],
             'is_tersedia' => ['sometimes', 'boolean'],
-            'gambar_url' => ['nullable', 'string', 'max:500'],
+            'gambar_url' => ['nullable', 'string', 'max:900000'],
+            'gambar_data_url' => ['nullable', 'string', 'max:900000'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        if ($request->hasFile('gambar')) {
-            $path = $request->file('gambar')->store('menu', 'public');
-            $data['gambar_url'] = Storage::disk('public')->url($path);
+        $gambarDataUri = ImageDataUri::fromRequest($request, 'gambar', 'gambar_data_url');
+        if ($gambarDataUri !== null) {
+            $data['gambar_url'] = $gambarDataUri;
         }
-        unset($data['gambar']);
+        unset($data['gambar'], $data['gambar_data_url']);
 
         $menu = MenuItem::query()->create($data);
 
@@ -102,6 +105,8 @@ class MenuController extends Controller
     {
         Gate::authorize('update', $menu);
 
+        $this->normalizeBooleanInputs($request, ['is_bundling', 'is_tersedia']);
+
         $warungId = $request->user()->warung_id;
         $data = $request->validate([
             'kategori_id' => ['sometimes', 'required', 'integer', Rule::exists('kategori_menu', 'kategori_id')->where('warung_id', $warungId)],
@@ -111,21 +116,47 @@ class MenuController extends Controller
             'hpp_estimasi' => ['sometimes', 'numeric', 'min:0'],
             'is_bundling' => ['sometimes', 'boolean'],
             'is_tersedia' => ['sometimes', 'boolean'],
-            'gambar_url' => ['nullable', 'string', 'max:500'],
+            'gambar_url' => ['nullable', 'string', 'max:900000'],
+            'gambar_data_url' => ['nullable', 'string', 'max:900000'],
             'gambar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        if ($request->hasFile('gambar')) {
-            $path = $request->file('gambar')->store('menu', 'public');
-            $data['gambar_url'] = Storage::disk('public')->url($path);
+        $gambarDataUri = ImageDataUri::fromRequest($request, 'gambar', 'gambar_data_url');
+        if ($gambarDataUri !== null) {
+            $data['gambar_url'] = $gambarDataUri;
         }
-        unset($data['gambar']);
+        unset($data['gambar'], $data['gambar_data_url']);
 
         $menu->update($data);
 
         return response()->json([
             'data' => $menu->fresh(['kategori', 'varians', 'resep.bahan', 'bundlingItems.componentMenu']),
         ]);
+    }
+
+    /**
+     * Multipart form-data dari klien mobile mengirim boolean sebagai string "true"/"false".
+     */
+    private function normalizeBooleanInputs(Request $request, array $fields): void
+    {
+        $normalized = [];
+        foreach ($fields as $field) {
+            if (! $request->has($field)) {
+                continue;
+            }
+            $val = $request->input($field);
+            if (is_string($val)) {
+                $lower = strtolower(trim($val));
+                if ($lower === 'true') {
+                    $normalized[$field] = true;
+                } elseif ($lower === 'false') {
+                    $normalized[$field] = false;
+                }
+            }
+        }
+        if ($normalized !== []) {
+            $request->merge($normalized);
+        }
     }
 
     public function destroy(MenuItem $menu): JsonResponse

@@ -32,12 +32,27 @@ String homeRouteForRole(String role) {
   };
 }
 
-final routerProvider = Provider<GoRouter>((ref) {
-  final auth = ref.watch(authProvider);
+class _RouterRefreshNotifier extends ChangeNotifier {
+  void trigger() => notifyListeners();
+}
 
-  return GoRouter(
+final routerProvider = Provider<GoRouter>((ref) {
+  final refresh = _RouterRefreshNotifier();
+  ref.listen<AuthState>(authProvider, (prev, next) {
+    final authChanged = prev?.isInitialized != next.isInitialized ||
+        prev?.user?.userId != next.user?.userId ||
+        prev?.user?.role != next.user?.role;
+    if (authChanged) {
+      refresh.trigger();
+    }
+  });
+  ref.onDispose(refresh.dispose);
+
+  final router = GoRouter(
     initialLocation: '/login',
+    refreshListenable: refresh,
     redirect: (context, state) {
+      final auth = ref.read(authProvider);
       if (!auth.isInitialized) return null;
       final loc = state.matchedLocation;
       final isAuthPage = loc == '/login' || loc == '/register-warung';
@@ -106,6 +121,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/analitik/rekomendasi', builder: (_, __) => const RekomendasiMenuScreen()),
     ],
   );
+  ref.onDispose(router.dispose);
+  return router;
 });
 
 class _MainShell extends ConsumerWidget {

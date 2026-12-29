@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/models/models.dart';
 import '../../core/providers.dart';
@@ -56,6 +57,17 @@ class _PembayaranSheetState extends ConsumerState<PembayaranSheet> {
     if (_pendingClaimPayment != null) {
       _metode = 'qris';
     }
+    _syncShiftIfMissing();
+  }
+
+  Future<void> _syncShiftIfMissing() async {
+    if (ref.read(authProvider).activeShift != null) return;
+    try {
+      final s = await ref.read(apiClientProvider).getCurrentShift();
+      if (mounted && s != null) {
+        ref.read(authProvider.notifier).setShift(s);
+      }
+    } catch (_) {}
   }
 
   @override
@@ -143,12 +155,14 @@ class _PembayaranSheetState extends ConsumerState<PembayaranSheet> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
-    final warung = ref.watch(authProvider).warung;
+    final authState = ref.watch(authProvider);
+    final warung = authState.warung;
+    final activeShift = authState.activeShift;
     final activeQris = warung?.qrisImageUrl;
     final claimed = _pendingClaimPayment;
     final hasClaimProof = (claimed?.buktiPembayaranUrl?.isNotEmpty ?? false) || _proofDataUri != null;
     final hasNonCashProof = _proofDataUri != null || (claimed?.buktiPembayaranUrl?.isNotEmpty ?? false);
-    final canSubmitPayment = !_submitting && (_metode == 'tunai' || hasNonCashProof);
+    final canSubmitPayment = !_submitting && (_metode == 'tunai' ? activeShift != null : hasNonCashProof);
     final quickAmounts = <int>{
       _tagihan.round(),
       ((_tagihan / 10000).ceil() * 10000),
@@ -287,6 +301,36 @@ class _PembayaranSheetState extends ConsumerState<PembayaranSheet> {
             ),
             const SizedBox(height: 14),
             if (_metode == 'tunai') ...[
+              if (activeShift == null) ...[
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: AppColors.statusCancelledBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Text(
+                        'Shift kasir belum dibuka. Buka shift kasir terlebih dahulu sebelum menerima pembayaran tunai.',
+                        style: TextStyle(color: AppColors.statusCancelledText, fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 8),
+                      OutlinedButton.icon(
+                        key: const Key('btn_buka_shift_dari_bayar'),
+                        onPressed: () {
+                          final router = GoRouter.of(context);
+                          Navigator.pop(context);
+                          router.push('/shift');
+                        },
+                        icon: const Icon(Icons.point_of_sale_outlined),
+                        label: const Text('Buka Shift Kasir'),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+              ],
               TextField(
                 key: const Key('input_uang_diterima'),
                 controller: _uangCtrl,
