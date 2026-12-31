@@ -10,6 +10,7 @@ use App\Models\KasirShift;
 use App\Models\KategoriMenu;
 use App\Models\User;
 use App\Models\WarungSetting;
+use App\Services\DefaultKomoditasService;
 use App\Support\WarungContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -59,6 +60,8 @@ class AuthController extends Controller
                     ]);
                 }
             });
+
+            app(DefaultKomoditasService::class)->ensureForWarung($warung->id);
 
             return [$user, $warung];
         });

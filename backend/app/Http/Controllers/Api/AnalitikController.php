@@ -9,6 +9,7 @@ use App\Models\OrderItem;
 use App\Models\PaketBundlingItem;
 use App\Models\PeringatanMargin;
 use App\Models\RekomendasiMenu;
+use App\Services\DefaultKomoditasService;
 use App\Services\HppCalculatorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -18,7 +19,10 @@ use Illuminate\Validation\Rule;
 
 class AnalitikController extends Controller
 {
-    public function __construct(private readonly HppCalculatorService $hppService) {}
+    public function __construct(
+        private readonly HppCalculatorService $hppService,
+        private readonly DefaultKomoditasService $defaultKomoditas,
+    ) {}
 
     public function perkiraanMingguan(Request $request): JsonResponse
     {
@@ -91,14 +95,16 @@ class AnalitikController extends Controller
         ]);
     }
 
-    public function hargaBahan(): JsonResponse
+    public function hargaBahan(Request $request): JsonResponse
     {
         Gate::authorize('access-analitik');
+
+        $this->defaultKomoditas->ensureIfNoPrimaryCommodities($request->user()->warung_id);
 
         $bahans = BahanBaku::query()
             ->with(['riwayatHarga' => fn ($q) => $q->orderByDesc('tanggal_catat')->orderByDesc('price_log_id')->limit(10)])
             ->orderByDesc('is_komoditas_utama')
-            ->orderBy('bahan_id')
+            ->orderBy('nama_bahan')
             ->get()
             ->map(function (BahanBaku $b) {
                 $logs = $b->riwayatHarga;

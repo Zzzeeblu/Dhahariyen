@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BahanBaku;
+use App\Services\DefaultKomoditasService;
 use App\Services\HppCalculatorService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,14 +13,22 @@ use Illuminate\Validation\Rule;
 
 class BahanController extends Controller
 {
-    public function __construct(private readonly HppCalculatorService $hppService) {}
+    public function __construct(
+        private readonly HppCalculatorService $hppService,
+        private readonly DefaultKomoditasService $defaultKomoditas,
+    ) {}
 
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
         Gate::authorize('viewAny', BahanBaku::class);
 
+        $this->defaultKomoditas->ensureIfNoPrimaryCommodities($request->user()->warung_id);
+
         return response()->json([
-            'data' => BahanBaku::query()->orderBy('bahan_id')->get(),
+            'data' => BahanBaku::query()
+                ->orderByDesc('is_komoditas_utama')
+                ->orderBy('nama_bahan')
+                ->get(),
         ]);
     }
 
